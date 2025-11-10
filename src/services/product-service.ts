@@ -22,20 +22,20 @@ export const productService = {
     }
 
     const response = await apiClient.get<Product[]>(
-      `/api/Products?${params.toString()}`
+      `/api/products?${params.toString()}`
     );
     return response.data;
   },
 
   // Получить товар по ID
   async getProduct(id: number): Promise<Product> {
-    const response = await apiClient.get<Product>(`/api/Products/${id}`);
+    const response = await apiClient.get<Product>(`/api/products/${id}`);
     return response.data;
   },
 
   // Создать новый товар
   async createProduct(product: ProductCreateRequest): Promise<Product> {
-    const response = await apiClient.post<Product>("/api/Products", product);
+    const response = await apiClient.post<Product>("/api/products", product);
     return response.data;
   },
 
@@ -45,7 +45,7 @@ export const productService = {
     product: ProductUpdateRequest
   ): Promise<Product> {
     const response = await apiClient.put<Product>(
-      `/api/Products/${id}`,
+      `/api/products/${id}`,
       product
     );
     return response.data;
@@ -53,7 +53,7 @@ export const productService = {
 
   // Удалить товар
   async deleteProduct(id: number): Promise<void> {
-    await apiClient.delete(`/api/Products/${id}`);
+    await apiClient.delete(`/api/products/${id}`);
   },
 
   // Поиск товара по штрих-коду в организации
@@ -63,7 +63,7 @@ export const productService = {
   ): Promise<Product | null> {
     try {
       const response = await apiClient.get<Product>(
-        `/api/Products/by-barcode/${barcode}?organizationId=${organizationId}`
+        `/api/products/by-barcode/${barcode}?organizationId=${organizationId}`
       );
       return response.data;
     } catch (error: any) {

@@ -1,22 +1,21 @@
 export interface Product {
   id: number;
   name: string;
-  barcode: string;
+  barcode?: string;
   description?: string;
-  price: number;
-  quantity: number;
+  unit: string;
+  isActive: boolean;
   organizationId: number;
   organizationName?: string;
-  createdAt?: string;
-  updatedAt?: string;
+  createdAt: string;
 }
 
 export interface ProductCreateRequest {
   name: string;
-  barcode: string;
+  barcode?: string;
   description?: string;
-  price: number;
-  quantity: number;
+  unit?: string;
+  isActive?: boolean;
   organizationId: number;
 }
 
@@ -24,8 +23,9 @@ export interface ProductUpdateRequest {
   name?: string;
   barcode?: string;
   description?: string;
-  price?: number;
-  quantity?: number;
+  unit?: string;
+  isActive?: boolean;
+  organizationId?: number;
 }
 
 export interface ProductFilters {

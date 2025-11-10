@@ -66,16 +66,7 @@ const ProductTable: React.FC<ProductTableProps> = ({
                 borderBottom: "1px solid #dee2e6",
               }}
             >
-              Цена
-            </th>
-            <th
-              style={{
-                padding: 12,
-                textAlign: "left",
-                borderBottom: "1px solid #dee2e6",
-              }}
-            >
-              Количество
+              Единица
             </th>
             <th
               style={{
@@ -111,15 +102,9 @@ const ProductTable: React.FC<ProductTableProps> = ({
                 </div>
               </td>
               <td style={{ padding: 12, fontFamily: "monospace" }}>
-                {product.barcode}
+                {product.barcode || "-"}
               </td>
-              <td style={{ padding: 12 }}>
-                {product.price.toLocaleString("ru-RU", {
-                  style: "currency",
-                  currency: "RUB",
-                })}
-              </td>
-              <td style={{ padding: 12 }}>{product.quantity} шт.</td>
+              <td style={{ padding: 12 }}>{product.unit}</td>
               <td style={{ padding: 12 }}>
                 {product.organizationName || `ID: ${product.organizationId}`}
               </td>

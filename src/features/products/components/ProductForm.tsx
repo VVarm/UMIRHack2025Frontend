@@ -15,25 +15,39 @@ const ProductForm: React.FC<ProductFormProps> = ({
   onSave,
 }) => {
   const { createProduct, updateProduct, loading } = useProductStore();
-  const { organizations, currentOrganization } = useOrganizationStore();
+  const { organizationOptions, currentOrganization, loadOrganizationOptions } =
+    useOrganizationStore();
   const [formData, setFormData] = useState({
     name: "",
     barcode: "",
     description: "",
-    price: "",
-    quantity: "",
+    unit: "шт.",
     organizationId: currentOrganization?.id || "",
   });
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
+  // ЗАГРУЖАЕМ ОРГАНИЗАЦИИ ПРИ ОТКРЫТИИ ФОРМЫ
   useEffect(() => {
+    console.log("Загружаем организации...");
+    console.log("loadOrganizationOptions функция:", loadOrganizationOptions);
+    loadOrganizationOptions();
+  }, [loadOrganizationOptions]);
+
+  // ДОБАВЬТЕ ЭТОТ useEffect ДЛЯ ОТЛАДКИ
+  useEffect(() => {
+    console.log("organizationOptions в форме:", organizationOptions);
+    console.log("organizations в store:", organizationOptions);
+  }, [organizationOptions, organizationOptions]);
+
+  useEffect(() => {
+    console.log("Организации в store:", organizationOptions);
+    console.log("Текущая организация:", currentOrganization);
     if (product) {
       setFormData({
         name: product.name || "",
         barcode: product.barcode || "",
         description: product.description || "",
-        price: product.price.toString() || "",
-        quantity: product.quantity.toString() || "",
+        unit: product.unit || "",
         organizationId: product.organizationId.toString(),
       });
     } else if (currentOrganization) {
@@ -42,6 +56,8 @@ const ProductForm: React.FC<ProductFormProps> = ({
         organizationId: currentOrganization.id.toString(),
       }));
     }
+    console.log("Организации в store:", organizationOptions);
+    console.log("Текущая организация:", currentOrganization);
   }, [product, currentOrganization]);
 
   const validateForm = (): boolean => {
@@ -53,21 +69,6 @@ const ProductForm: React.FC<ProductFormProps> = ({
 
     if (!formData.barcode.trim()) {
       newErrors.barcode = "Штрих-код обязателен";
-    }
-
-    if (!formData.price.trim()) {
-      newErrors.price = "Цена обязательна";
-    } else if (isNaN(Number(formData.price)) || Number(formData.price) < 0) {
-      newErrors.price = "Цена должна быть положительным числом";
-    }
-
-    if (!formData.quantity.trim()) {
-      newErrors.quantity = "Количество обязательно";
-    } else if (
-      isNaN(Number(formData.quantity)) ||
-      Number(formData.quantity) < 0
-    ) {
-      newErrors.quantity = "Количество должно быть положительным числом";
     }
 
     if (!formData.organizationId) {
@@ -90,10 +91,15 @@ const ProductForm: React.FC<ProductFormProps> = ({
         name: formData.name,
         barcode: formData.barcode,
         description: formData.description || undefined,
-        price: Number(formData.price),
-        quantity: Number(formData.quantity),
+        unit: formData.unit,
+        isActive: true,
         organizationId: Number(formData.organizationId),
       };
+
+      console.log(
+        "Отправляемые данные в бэкенд:",
+        JSON.stringify(productData, null, 2)
+      );
 
       if (product) {
         await updateProduct(product.id, productData);
@@ -103,6 +109,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
       onSave();
       onClose();
     } catch (error: any) {
+      console.error("Ошибка при создании товара:", error);
       // Проверяем ошибку дублирования штрих-кода
       const errorDetails = error.response?.data?.details || "";
       if (
@@ -247,57 +254,22 @@ const ProductForm: React.FC<ProductFormProps> = ({
             <label
               style={{ display: "block", marginBottom: 5, fontWeight: "bold" }}
             >
-              Цена *
+              Единица измерения
             </label>
             <input
-              type="number"
-              name="price"
-              value={formData.price}
+              type="text"
+              name="unit"
+              value={formData.unit}
               onChange={handleChange}
-              step="0.01"
-              min="0"
               style={{
                 width: "100%",
                 padding: 10,
                 fontSize: 16,
-                border: `1px solid ${errors.price ? "red" : "#ccc"}`,
+                border: "1px solid #ccc",
                 borderRadius: 4,
               }}
-              placeholder="0.00"
+              placeholder="шт., кг, л и т.д."
             />
-            {errors.price && (
-              <div style={{ color: "red", fontSize: 14, marginTop: 5 }}>
-                {errors.price}
-              </div>
-            )}
-          </div>
-
-          <div style={{ marginBottom: 15 }}>
-            <label
-              style={{ display: "block", marginBottom: 5, fontWeight: "bold" }}
-            >
-              Количество *
-            </label>
-            <input
-              type="number"
-              name="quantity"
-              value={formData.quantity}
-              onChange={handleChange}
-              min="0"
-              style={{
-                width: "100%",
-                padding: 10,
-                fontSize: 16,
-                border: `1px solid ${errors.quantity ? "red" : "#ccc"}`,
-                borderRadius: 4,
-              }}
-              placeholder="0"
-            />
-            {errors.quantity && (
-              <div style={{ color: "red", fontSize: 14, marginTop: 5 }}>
-                {errors.quantity}
-              </div>
-            )}
           </div>
 
           <div style={{ marginBottom: 20 }}>
@@ -319,9 +291,9 @@ const ProductForm: React.FC<ProductFormProps> = ({
               }}
             >
               <option value="">Выберите организацию</option>
-              {organizations.map((org) => (
-                <option key={org.id} value={org.id}>
-                  {org.name}
+              {organizationOptions.map((org) => (
+                <option key={org.value} value={org.value}>
+                  {org.label}
                 </option>
               ))}
             </select>

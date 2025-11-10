@@ -4,6 +4,7 @@ import { useAuthStore } from "../store/auth-store";
 import LoginForm from "../features/auth/components/LoginForm";
 import Layout from "../components/Layout/Layout";
 import OrganizationsPage from "../features/organizations/pages/OrganizationsPage";
+import ProductListPage from "../features/products/pages/ProductListPage";
 
 // Импорты для будущих страниц (пока заглушки)
 const Dashboard = () => (
@@ -100,7 +101,7 @@ const AppRoutes: React.FC = () => {
         element={
           isAuthenticated ? (
             <ProtectedLayout>
-              <Products />
+              <ProductListPage />
             </ProtectedLayout>
           ) : (
             <Navigate to="/login" replace />

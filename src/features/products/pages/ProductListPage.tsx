@@ -44,7 +44,7 @@ const ProductListPage: React.FC = () => {
   const filteredProducts = products.filter(
     (product) =>
       product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      product.barcode.includes(searchTerm)
+      (product.barcode && product.barcode.includes(searchTerm))
   );
 
   if (!currentOrganization) {

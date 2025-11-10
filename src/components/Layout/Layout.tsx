@@ -1,6 +1,7 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuthStore } from "../../store/auth-store";
+import OrganizationSelector from "./OrganizationSelector";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -71,6 +72,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             <h3 style={{ margin: 0 }}>Система инвентаризации</h3>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 15 }}>
+            <OrganizationSelector />
             <span>
               Добро пожаловать, <strong>{user?.fullName}</strong>
             </span>
