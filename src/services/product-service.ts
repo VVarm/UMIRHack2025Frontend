@@ -43,12 +43,12 @@ export const productService = {
   async updateProduct(
     id: number,
     product: ProductUpdateRequest
-  ): Promise<Product> {
-    const response = await apiClient.put<Product>(
-      `/api/products/${id}`,
-      product
-    );
-    return response.data;
+  ): Promise<void> {
+    const updateData = {
+      ...product,
+      id: id,
+    };
+    await apiClient.put<void>(`/api/products/${id}`, updateData);
   },
 
   // Удалить товар

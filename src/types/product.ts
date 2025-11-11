@@ -20,6 +20,7 @@ export interface ProductCreateRequest {
 }
 
 export interface ProductUpdateRequest {
+  id: number;
   name?: string;
   barcode?: string;
   description?: string;

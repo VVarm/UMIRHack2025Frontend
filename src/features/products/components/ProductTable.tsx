@@ -44,7 +44,7 @@ const ProductTable: React.FC<ProductTableProps> = ({
             <th
               style={{
                 padding: 12,
-                textAlign: "left",
+                textAlign: "center",
                 borderBottom: "1px solid #dee2e6",
               }}
             >
@@ -53,7 +53,7 @@ const ProductTable: React.FC<ProductTableProps> = ({
             <th
               style={{
                 padding: 12,
-                textAlign: "left",
+                textAlign: "center",
                 borderBottom: "1px solid #dee2e6",
               }}
             >
@@ -62,20 +62,11 @@ const ProductTable: React.FC<ProductTableProps> = ({
             <th
               style={{
                 padding: 12,
-                textAlign: "left",
+                textAlign: "center",
                 borderBottom: "1px solid #dee2e6",
               }}
             >
               Единица
-            </th>
-            <th
-              style={{
-                padding: 12,
-                textAlign: "left",
-                borderBottom: "1px solid #dee2e6",
-              }}
-            >
-              Организация
             </th>
             <th
               style={{
@@ -105,9 +96,6 @@ const ProductTable: React.FC<ProductTableProps> = ({
                 {product.barcode || "-"}
               </td>
               <td style={{ padding: 12 }}>{product.unit}</td>
-              <td style={{ padding: 12 }}>
-                {product.organizationName || `ID: ${product.organizationId}`}
-              </td>
               <td style={{ padding: 12, textAlign: "center" }}>
                 <div
                   style={{ display: "flex", gap: 8, justifyContent: "center" }}

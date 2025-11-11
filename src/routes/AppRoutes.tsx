@@ -41,12 +41,6 @@ const Dashboard = () => (
   </div>
 );
 
-const Products = () => (
-  <div>
-    <h1>Товары</h1>
-    <p>Страница в разработке</p>
-  </div>
-);
 const Documents = () => (
   <div>
     <h1>Документы</h1>

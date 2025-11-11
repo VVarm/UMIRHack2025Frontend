@@ -1,5 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { Product, ProductCreateRequest } from "../../../types/product";
+import {
+  Product,
+  ProductCreateRequest,
+  ProductUpdateRequest,
+} from "../../../types/product";
 import { useProductStore } from "../../../store/product-store";
 import { useOrganizationStore } from "../../../store/organization-store";
 
@@ -102,7 +106,17 @@ const ProductForm: React.FC<ProductFormProps> = ({
       );
 
       if (product) {
-        await updateProduct(product.id, productData);
+        // Для редактирования используем ProductUpdateRequest
+        const updateData: ProductUpdateRequest = {
+          id: product.id, // Добавляем id
+          name: formData.name,
+          barcode: formData.barcode,
+          description: formData.description || undefined,
+          unit: formData.unit,
+          isActive: true,
+          organizationId: Number(formData.organizationId),
+        };
+        await updateProduct(product.id, updateData);
       } else {
         await createProduct(productData);
       }

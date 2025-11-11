@@ -69,13 +69,10 @@ export const useProductStore = create<ProductState>((set, get) => ({
   updateProduct: async (id, productData) => {
     set({ loading: true, error: null });
     try {
-      const updatedProduct = await productService.updateProduct(
-        id,
-        productData
-      );
+      await productService.updateProduct(id, productData);
       set((state) => ({
         products: state.products.map((product) =>
-          product.id === id ? updatedProduct : product
+          product.id === id ? { ...product, ...productData } : product
         ),
         loading: false,
       }));

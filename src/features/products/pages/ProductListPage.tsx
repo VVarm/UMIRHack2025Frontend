@@ -31,16 +31,6 @@ const ProductListPage: React.FC = () => {
     }
   };
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (currentOrganization) {
-      loadProducts({
-        organizationId: currentOrganization.id,
-        search: searchTerm,
-      });
-    }
-  };
-
   const filteredProducts = products.filter(
     (product) =>
       product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -83,7 +73,7 @@ const ProductListPage: React.FC = () => {
 
       {/* Поиск */}
       <div style={{ marginBottom: 20 }}>
-        <form onSubmit={handleSearch} style={{ display: "flex", gap: 10 }}>
+        <div style={{ display: "flex", gap: 10 }}>
           <input
             type="text"
             value={searchTerm}
@@ -98,25 +88,9 @@ const ProductListPage: React.FC = () => {
             }}
           />
           <button
-            type="submit"
-            style={{
-              padding: "10px 20px",
-              backgroundColor: "#28a745",
-              color: "white",
-              border: "none",
-              borderRadius: 4,
-              cursor: "pointer",
-            }}
-          >
-            Найти
-          </button>
-          <button
             type="button"
             onClick={() => {
               setSearchTerm("");
-              if (currentOrganization) {
-                loadProducts({ organizationId: currentOrganization.id });
-              }
             }}
             style={{
               padding: "10px 20px",
@@ -129,7 +103,7 @@ const ProductListPage: React.FC = () => {
           >
             Сбросить
           </button>
-        </form>
+        </div>
       </div>
 
       {/* Информация об организации */}
