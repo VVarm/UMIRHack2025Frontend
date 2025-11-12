@@ -24,6 +24,7 @@ interface ProductState {
     organizationId: number
   ) => Promise<Product | null>;
   clearError: () => void;
+  clearProducts: () => void;
 }
 
 export const useProductStore = create<ProductState>((set, get) => ({
@@ -119,5 +120,8 @@ export const useProductStore = create<ProductState>((set, get) => ({
 
   clearError: () => {
     set({ error: null });
+  },
+  clearProducts: () => {
+    set({ products: [], currentProduct: null }); // Очистка товаров
   },
 }));

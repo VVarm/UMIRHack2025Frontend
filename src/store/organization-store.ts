@@ -2,17 +2,11 @@ import { create } from "zustand";
 import { Organization } from "../types/api";
 import { organizationService } from "../services/organization-service";
 
-interface SelectOption {
-  value: number;
-  label: string;
-}
-
 interface OrganizationState {
   organizations: Organization[];
   currentOrganization: Organization | null;
   loading: boolean;
   error: string | null;
-  organizationOptions: SelectOption[];
 
   // Действия
   loadOrganizations: () => Promise<void>;
@@ -23,15 +17,14 @@ interface OrganizationState {
     organization: Partial<Organization>
   ) => Promise<void>;
   deleteOrganization: (id: number) => Promise<void>;
-  loadOrganizationOptions: () => Promise<void>;
+  clearError: () => void;
 }
 
-export const useOrganizationStore = create<OrganizationState>((set, get) => ({
+export const useOrganizationStore = create<OrganizationState>((set) => ({
   organizations: [],
   currentOrganization: null,
   loading: false,
   error: null,
-  organizationOptions: [],
 
   loadOrganizations: async () => {
     set({ loading: true, error: null });
@@ -39,28 +32,6 @@ export const useOrganizationStore = create<OrganizationState>((set, get) => ({
       const organizations = await organizationService.getOrganizations();
       set({ organizations, loading: false });
     } catch (error: any) {
-      set({
-        error: error.response?.data?.message || "Ошибка загрузки организаций",
-        loading: false,
-      });
-    }
-  },
-
-  loadOrganizationOptions: async () => {
-    set({ loading: true, error: null });
-    try {
-      console.log("Вызван loadOrganizationOptions");
-      const organizations = await organizationService.getOrganizations();
-      console.log("Получены организации из API:", organizations);
-      // Преобразуем организации в формат для селекта
-      const options: SelectOption[] = organizations.map((org) => ({
-        value: org.id,
-        label: org.name,
-      }));
-      console.log("Сформированы options:", options);
-      set({ organizationOptions: options, loading: false });
-    } catch (error: any) {
-      console.error("Ошибка загрузки организаций:", error);
       set({
         error: error.response?.data?.message || "Ошибка загрузки организаций",
         loading: false,
@@ -94,13 +65,10 @@ export const useOrganizationStore = create<OrganizationState>((set, get) => ({
   updateOrganization: async (id, organizationData) => {
     set({ loading: true, error: null });
     try {
-      const updatedOrganization = await organizationService.updateOrganization(
-        id,
-        organizationData
-      );
+      await organizationService.updateOrganization(id, organizationData);
       set((state) => ({
         organizations: state.organizations.map((org) =>
-          org.id === id ? updatedOrganization : org
+          org.id === id ? { ...org, ...organizationData } : org
         ),
         loading: false,
       }));
@@ -128,5 +96,9 @@ export const useOrganizationStore = create<OrganizationState>((set, get) => ({
       });
       throw error;
     }
+  },
+
+  clearError: () => {
+    set({ error: null });
   },
 }));

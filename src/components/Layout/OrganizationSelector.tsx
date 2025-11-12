@@ -27,7 +27,10 @@ const OrganizationSelector: React.FC = () => {
 
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-      <label htmlFor="organization-select" style={{ fontSize: 14 }}>
+      <label
+        htmlFor="organization-select"
+        style={{ fontSize: 14, color: "#2c3e50", fontWeight: 500 }}
+      >
         Организация:
       </label>
       <select
@@ -35,11 +38,14 @@ const OrganizationSelector: React.FC = () => {
         value={currentOrganization?.id || ""}
         onChange={handleOrganizationChange}
         style={{
-          padding: "6px 12px",
-          border: "1px solid #ccc",
+          padding: "8px 12px",
+          border: "1px solid #bdc3c7",
           borderRadius: 4,
           fontSize: 14,
           backgroundColor: "white",
+          color: "#2c3e50",
+          minWidth: 200,
+          cursor: "pointer",
         }}
       >
         <option value="">Выберите организацию</option>

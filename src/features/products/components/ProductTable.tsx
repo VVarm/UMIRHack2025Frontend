@@ -1,5 +1,6 @@
 import React from "react";
 import { Product } from "../../../types/product";
+import "./ProductTable.scss";
 
 interface ProductTableProps {
   products: Product[];
@@ -15,12 +16,16 @@ const ProductTable: React.FC<ProductTableProps> = ({
   loading = false,
 }) => {
   if (loading) {
-    return <div>Загрузка товаров...</div>;
+    return (
+      <div className="table-loading">
+        <div>Загрузка товаров...</div>
+      </div>
+    );
   }
 
   if (products.length === 0) {
     return (
-      <div style={{ textAlign: "center", padding: 40, color: "#666" }}>
+      <div className="table-empty">
         <p>Товары не найдены</p>
         <p>Добавьте первый товар</p>
       </div>
@@ -28,105 +33,52 @@ const ProductTable: React.FC<ProductTableProps> = ({
   }
 
   return (
-    <div style={{ overflowX: "auto" }}>
-      <table
-        style={{
-          width: "100%",
-          borderCollapse: "collapse",
-          backgroundColor: "white",
-          borderRadius: 8,
-          overflow: "hidden",
-          boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
-        }}
-      >
+    <div className="table-container">
+      <table className="products-table">
         <thead>
-          <tr style={{ backgroundColor: "#f8f9fa" }}>
-            <th
-              style={{
-                padding: 12,
-                textAlign: "center",
-                borderBottom: "1px solid #dee2e6",
-              }}
-            >
-              Название
-            </th>
-            <th
-              style={{
-                padding: 12,
-                textAlign: "center",
-                borderBottom: "1px solid #dee2e6",
-              }}
-            >
-              Штрих-код
-            </th>
-            <th
-              style={{
-                padding: 12,
-                textAlign: "center",
-                borderBottom: "1px solid #dee2e6",
-              }}
-            >
-              Единица
-            </th>
-            <th
-              style={{
-                padding: 12,
-                textAlign: "center",
-                borderBottom: "1px solid #dee2e6",
-              }}
-            >
-              Действия
-            </th>
+          <tr>
+            <th style={{ width: "50px" }}>#</th>
+            <th>Название</th>
+            <th>Штрих-код</th>
+            <th>Описание</th>
+            <th style={{ width: "120px" }}>Действия</th>
           </tr>
         </thead>
         <tbody>
-          {products.map((product) => (
-            <tr key={product.id} style={{ borderBottom: "1px solid #dee2e6" }}>
-              <td style={{ padding: 12 }}>
-                <div>
+          {products.map((product, index) => (
+            <tr key={product.id}>
+              <td>{index + 1}</td>
+              <td>
+                <div className="product-name">
                   <strong>{product.name}</strong>
-                  {product.description && (
-                    <div style={{ fontSize: 12, color: "#666", marginTop: 4 }}>
-                      {product.description}
-                    </div>
+                  {!product.isActive && (
+                    <span className="status-inactive">(неактивен)</span>
                   )}
                 </div>
               </td>
-              <td style={{ padding: 12, fontFamily: "monospace" }}>
-                {product.barcode || "-"}
+              <td>
+                {product.barcode ? (
+                  <span className="barcode">{product.barcode}</span>
+                ) : (
+                  "-"
+                )}
               </td>
-              <td style={{ padding: 12 }}>{product.unit}</td>
-              <td style={{ padding: 12, textAlign: "center" }}>
-                <div
-                  style={{ display: "flex", gap: 8, justifyContent: "center" }}
-                >
+              <td>{product.description || "-"}</td>
+              <td>
+                <div className="action-buttons">
                   <button
                     onClick={() => onEdit(product)}
-                    style={{
-                      padding: "6px 12px",
-                      backgroundColor: "#28a745",
-                      color: "white",
-                      border: "none",
-                      borderRadius: 4,
-                      cursor: "pointer",
-                      fontSize: 12,
-                    }}
+                    className="btn btn-edit btn-sm"
+                    title="Редактировать"
                   >
-                    Редакт.
+                    <span className="btn-icon">✏️</span>
                   </button>
                   <button
                     onClick={() => onDelete(product.id)}
-                    style={{
-                      padding: "6px 12px",
-                      backgroundColor: "#dc3545",
-                      color: "white",
-                      border: "none",
-                      borderRadius: 4,
-                      cursor: "pointer",
-                      fontSize: 12,
-                    }}
+                    className="btn btn-delete btn-sm"
+                    title="Удалить"
                   >
-                    Удалить
+                    <span className="btn-icon">🗑️</span>
                   </button>
                 </div>
               </td>

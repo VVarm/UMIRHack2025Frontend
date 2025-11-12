@@ -6,6 +6,8 @@ import {
 } from "../../../types/product";
 import { useProductStore } from "../../../store/product-store";
 import { useOrganizationStore } from "../../../store/organization-store";
+import { useProductListStore } from "../../../store/product-list-store"; // Добавляем новый store
+import "./ProductForm.scss";
 
 interface ProductFormProps {
   product?: Product | null;
@@ -19,39 +21,32 @@ const ProductForm: React.FC<ProductFormProps> = ({
   onSave,
 }) => {
   const { createProduct, updateProduct, loading } = useProductStore();
-  const { organizationOptions, currentOrganization, loadOrganizationOptions } =
-    useOrganizationStore();
+  const { currentOrganization } = useOrganizationStore();
+  const { organizationOptions, loadOrganizationOptions } =
+    useProductListStore(); // Используем новый store
+
   const [formData, setFormData] = useState({
     name: "",
     barcode: "",
     description: "",
-    unit: "шт.",
-    organizationId: currentOrganization?.id || "",
+    unit: "piece",
+    category: "",
+    organizationId: currentOrganization?.id.toString() || "",
   });
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
-  // ЗАГРУЖАЕМ ОРГАНИЗАЦИИ ПРИ ОТКРЫТИИ ФОРМЫ
   useEffect(() => {
-    console.log("Загружаем организации...");
-    console.log("loadOrganizationOptions функция:", loadOrganizationOptions);
     loadOrganizationOptions();
   }, [loadOrganizationOptions]);
 
-  // ДОБАВЬТЕ ЭТОТ useEffect ДЛЯ ОТЛАДКИ
   useEffect(() => {
-    console.log("organizationOptions в форме:", organizationOptions);
-    console.log("organizations в store:", organizationOptions);
-  }, [organizationOptions, organizationOptions]);
-
-  useEffect(() => {
-    console.log("Организации в store:", organizationOptions);
-    console.log("Текущая организация:", currentOrganization);
     if (product) {
       setFormData({
         name: product.name || "",
         barcode: product.barcode || "",
         description: product.description || "",
-        unit: product.unit || "",
+        unit: mapUnitToSelectValue(product.unit) || "piece",
+        category: "",
         organizationId: product.organizationId.toString(),
       });
     } else if (currentOrganization) {
@@ -60,9 +55,29 @@ const ProductForm: React.FC<ProductFormProps> = ({
         organizationId: currentOrganization.id.toString(),
       }));
     }
-    console.log("Организации в store:", organizationOptions);
-    console.log("Текущая организация:", currentOrganization);
-  }, [product, currentOrganization]);
+  }, [product, currentOrganization, organizationOptions]);
+
+  // Вспомогательная функция для преобразования единиц измерения
+  const mapUnitToSelectValue = (unit: string): string => {
+    const unitMap: { [key: string]: string } = {
+      "шт.": "piece",
+      "кор.": "box",
+      кг: "kg",
+      м: "meter",
+    };
+    return unitMap[unit] || "piece";
+  };
+
+  // Вспомогательная функция для преобразования обратно
+  const mapUnitFromSelectValue = (selectValue: string): string => {
+    const unitMap: { [key: string]: string } = {
+      piece: "шт.",
+      box: "кор.",
+      kg: "кг",
+      meter: "м",
+    };
+    return unitMap[selectValue] || "шт.";
+  };
 
   const validateForm = (): boolean => {
     const newErrors: { [key: string]: string } = {};
@@ -95,24 +110,18 @@ const ProductForm: React.FC<ProductFormProps> = ({
         name: formData.name,
         barcode: formData.barcode,
         description: formData.description || undefined,
-        unit: formData.unit,
+        unit: mapUnitFromSelectValue(formData.unit),
         isActive: true,
         organizationId: Number(formData.organizationId),
       };
 
-      console.log(
-        "Отправляемые данные в бэкенд:",
-        JSON.stringify(productData, null, 2)
-      );
-
       if (product) {
-        // Для редактирования используем ProductUpdateRequest
         const updateData: ProductUpdateRequest = {
-          id: product.id, // Добавляем id
+          id: product.id,
           name: formData.name,
           barcode: formData.barcode,
           description: formData.description || undefined,
-          unit: formData.unit,
+          unit: mapUnitFromSelectValue(formData.unit),
           isActive: true,
           organizationId: Number(formData.organizationId),
         };
@@ -124,7 +133,6 @@ const ProductForm: React.FC<ProductFormProps> = ({
       onClose();
     } catch (error: any) {
       console.error("Ошибка при создании товара:", error);
-      // Проверяем ошибку дублирования штрих-кода
       const errorDetails = error.response?.data?.details || "";
       if (
         errorDetails.includes("barcode") ||
@@ -149,7 +157,6 @@ const ProductForm: React.FC<ProductFormProps> = ({
       ...prev,
       [name]: value,
     }));
-    // Очищаем ошибку при изменении поля
     if (errors[name]) {
       setErrors((prev) => ({
         ...prev,
@@ -159,199 +166,140 @@ const ProductForm: React.FC<ProductFormProps> = ({
   };
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: "rgba(0,0,0,0.5)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        zIndex: 1000,
-      }}
-    >
-      <div
-        style={{
-          backgroundColor: "white",
-          padding: 30,
-          borderRadius: 8,
-          width: 500,
-          maxWidth: "90vw",
-          maxHeight: "90vh",
-          overflow: "auto",
-        }}
-      >
-        <h3>{product ? "Редактирование товара" : "Создание товара"}</h3>
-
-        <form onSubmit={handleSubmit}>
-          <div style={{ marginBottom: 15 }}>
-            <label
-              style={{ display: "block", marginBottom: 5, fontWeight: "bold" }}
-            >
-              Название товара *
-            </label>
-            <input
-              type="text"
-              name="name"
-              value={formData.name}
-              onChange={handleChange}
-              style={{
-                width: "100%",
-                padding: 10,
-                fontSize: 16,
-                border: `1px solid ${errors.name ? "red" : "#ccc"}`,
-                borderRadius: 4,
-              }}
-              placeholder="Введите название товара"
-            />
-            {errors.name && (
-              <div style={{ color: "red", fontSize: 14, marginTop: 5 }}>
-                {errors.name}
+    <div className="modal-overlay">
+      <div className="modal-content">
+        <div className="modal-header">
+          <h3>{product ? "Редактирование товара" : "Добавить новый товар"}</h3>
+          <button className="close" onClick={onClose}>
+            &times;
+          </button>
+        </div>
+        <div className="modal-body">
+          <form id="productForm" onSubmit={handleSubmit}>
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="productName">Название товара *</label>
+                <input
+                  type="text"
+                  id="productName"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  className={`form-control ${errors.name ? "error" : ""}`}
+                  required
+                />
+                {errors.name && (
+                  <div className="error-message">{errors.name}</div>
+                )}
               </div>
-            )}
-          </div>
-
-          <div style={{ marginBottom: 15 }}>
-            <label
-              style={{ display: "block", marginBottom: 5, fontWeight: "bold" }}
-            >
-              Штрих-код *
-            </label>
-            <input
-              type="text"
-              name="barcode"
-              value={formData.barcode}
-              onChange={handleChange}
-              style={{
-                width: "100%",
-                padding: 10,
-                fontSize: 16,
-                border: `1px solid ${errors.barcode ? "red" : "#ccc"}`,
-                borderRadius: 4,
-              }}
-              placeholder="Введите штрих-код"
-            />
-            {errors.barcode && (
-              <div style={{ color: "red", fontSize: 14, marginTop: 5 }}>
-                {errors.barcode}
+              <div className="form-group">
+                <label htmlFor="productBarcode">Штрих-код *</label>
+                <input
+                  type="text"
+                  id="productBarcode"
+                  name="barcode"
+                  value={formData.barcode}
+                  onChange={handleChange}
+                  className={`form-control ${errors.barcode ? "error" : ""}`}
+                  required
+                />
+                {errors.barcode && (
+                  <div className="error-message">{errors.barcode}</div>
+                )}
               </div>
-            )}
-          </div>
+            </div>
 
-          <div style={{ marginBottom: 15 }}>
-            <label
-              style={{ display: "block", marginBottom: 5, fontWeight: "bold" }}
-            >
-              Описание
-            </label>
-            <textarea
-              name="description"
-              value={formData.description}
-              onChange={handleChange}
-              rows={3}
-              style={{
-                width: "100%",
-                padding: 10,
-                fontSize: 16,
-                border: `1px solid ${errors.description ? "red" : "#ccc"}`,
-                borderRadius: 4,
-                resize: "vertical",
-              }}
-              placeholder="Введите описание товара"
-            />
-          </div>
+            <div className="form-group">
+              <label htmlFor="productDescription">Описание</label>
+              <textarea
+                id="productDescription"
+                name="description"
+                value={formData.description}
+                onChange={handleChange}
+                className="form-control"
+                rows={3}
+              />
+            </div>
 
-          <div style={{ marginBottom: 15 }}>
-            <label
-              style={{ display: "block", marginBottom: 5, fontWeight: "bold" }}
-            >
-              Единица измерения
-            </label>
-            <input
-              type="text"
-              name="unit"
-              value={formData.unit}
-              onChange={handleChange}
-              style={{
-                width: "100%",
-                padding: 10,
-                fontSize: 16,
-                border: "1px solid #ccc",
-                borderRadius: 4,
-              }}
-              placeholder="шт., кг, л и т.д."
-            />
-          </div>
-
-          <div style={{ marginBottom: 20 }}>
-            <label
-              style={{ display: "block", marginBottom: 5, fontWeight: "bold" }}
-            >
-              Организация *
-            </label>
-            <select
-              name="organizationId"
-              value={formData.organizationId}
-              onChange={handleChange}
-              style={{
-                width: "100%",
-                padding: 10,
-                fontSize: 16,
-                border: `1px solid ${errors.organizationId ? "red" : "#ccc"}`,
-                borderRadius: 4,
-              }}
-            >
-              <option value="">Выберите организацию</option>
-              {organizationOptions.map((org) => (
-                <option key={org.value} value={org.value}>
-                  {org.label}
-                </option>
-              ))}
-            </select>
-            {errors.organizationId && (
-              <div style={{ color: "red", fontSize: 14, marginTop: 5 }}>
-                {errors.organizationId}
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="productCategory">Категория</label>
+                <select
+                  id="productCategory"
+                  name="category"
+                  value={formData.category}
+                  onChange={handleChange}
+                  className="form-control"
+                >
+                  <option value="">Выберите категорию</option>
+                  <option value="electronics">Электроника</option>
+                  <option value="office">Офисная техника</option>
+                  <option value="furniture">Мебель</option>
+                  <option value="other">Другое</option>
+                </select>
               </div>
-            )}
-          </div>
+              <div className="form-group">
+                <label htmlFor="productUnit">Единица измерения</label>
+                <select
+                  id="productUnit"
+                  name="unit"
+                  value={formData.unit}
+                  onChange={handleChange}
+                  className="form-control"
+                >
+                  <option value="piece">Штука</option>
+                  <option value="box">Коробка</option>
+                  <option value="kg">Килограмм</option>
+                  <option value="meter">Метр</option>
+                </select>
+              </div>
+            </div>
 
-          <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={loading}
-              style={{
-                padding: "10px 20px",
-                backgroundColor: "#6c757d",
-                color: "white",
-                border: "none",
-                borderRadius: 4,
-                cursor: loading ? "not-allowed" : "pointer",
-                opacity: loading ? 0.6 : 1,
-              }}
-            >
-              Отмена
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              style={{
-                padding: "10px 20px",
-                backgroundColor: "#007bff",
-                color: "white",
-                border: "none",
-                borderRadius: 4,
-                cursor: loading ? "not-allowed" : "pointer",
-                opacity: loading ? 0.6 : 1,
-              }}
-            >
-              {loading ? "Сохранение..." : product ? "Обновить" : "Создать"}
-            </button>
-          </div>
-        </form>
+            <div className="form-group">
+              <label htmlFor="productOrganization">Организация *</label>
+              <select
+                id="productOrganization"
+                name="organizationId"
+                value={formData.organizationId}
+                onChange={handleChange}
+                className={`form-control ${
+                  errors.organizationId ? "error" : ""
+                }`}
+                required
+              >
+                <option value="">Выберите организацию</option>
+                {organizationOptions.map((org) => (
+                  <option key={org.value} value={org.value}>
+                    {org.label}
+                  </option>
+                ))}
+              </select>
+              {errors.organizationId && (
+                <div className="error-message">{errors.organizationId}</div>
+              )}
+            </div>
+          </form>
+        </div>
+        <div className="modal-footer">
+          <button
+            className="btn btn-outline"
+            onClick={onClose}
+            disabled={loading}
+          >
+            Отмена
+          </button>
+          <button
+            className="btn btn-primary"
+            onClick={handleSubmit}
+            disabled={loading}
+          >
+            {loading
+              ? "Сохранение..."
+              : product
+              ? "Обновить"
+              : "Сохранить товар"}
+          </button>
+        </div>
       </div>
     </div>
   );

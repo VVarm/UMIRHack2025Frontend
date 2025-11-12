@@ -4,13 +4,8 @@ import { Organization } from "../../../types/api";
 import OrganizationForm from "./OrganizationForm";
 
 const OrganizationList: React.FC = () => {
-  const {
-    organizations,
-    loading,
-    error,
-    loadOrganizations,
-    deleteOrganization,
-  } = useOrganizationStore();
+  const { organizations, loading, loadOrganizations, deleteOrganization } =
+    useOrganizationStore();
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingOrg, setEditingOrg] = useState<Organization | null>(null);
 
